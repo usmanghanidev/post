@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Lumen — A Modern Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1209;
+      --paper: #f5f0e8;
+      --cream: #ede7d6;
+      --warm-mid: #c8b89a;
+      --accent: #c0392b;
+      --accent-light: #e8d5d3;
+      --gold: #b8860b;
+      --text-body: #3a3020;
+      --text-muted: #7a6a52;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 64px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--paper);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--warm-mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--paper); }
+    .nav-links a.active { color: var(--accent); }
+
+    .nav-cta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.2rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #a93226; }
+
+    /* ── HERO ── */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 82vh;
+      border-bottom: 2px solid var(--ink);
+      animation: fadeUp 0.9s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-content {
+      padding: 5rem 4rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 2px solid var(--ink);
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 1.6rem;
+    }
+    .hero-title em { font-style: italic; color: var(--accent); }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--text-body);
+      max-width: 480px;
+      margin-bottom: 2.4rem;
+      font-weight: 300;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .hero-meta-dot {
+      width: 4px; height: 4px;
+      background: var(--warm-mid);
+      border-radius: 50%;
+    }
+
+    .hero-read-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.9rem 1.8rem;
+      margin-top: 2rem;
+      transition: background 0.2s, transform 0.2s;
+      align-self: flex-start;
+    }
+    .hero-read-btn:hover { background: var(--accent); transform: translateX(4px); }
+    .hero-read-btn svg { transition: transform 0.2s; }
+    .hero-read-btn:hover svg { transform: translateX(4px); }
+
+    .hero-image {
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+    }
+    .hero-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: sepia(15%) contrast(1.05);
+      transition: transform 0.6s ease;
+    }
+    .hero-image:hover img { transform: scale(1.03); }
+
+    .hero-image-caption {
+      position: absolute;
+      bottom: 1.5rem; left: 1.5rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.8rem;
+    }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      background: var(--accent);
+      color: #fff;
+      overflow: hidden;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+    }
+    .ticker-label {
+      flex-shrink: 0;
+      background: var(--ink);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 28s linear infinite;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+    }
+    .ticker-track span { padding: 0 2.5rem; }
+    .ticker-track span::after { content: '✦'; margin-left: 2.5rem; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      padding: 3.5rem 4rem 2rem;
+      border-bottom: 1px solid var(--warm-mid);
+    }
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    .section-header-line {
+      flex: 1;
+      height: 1px;
+      background: var(--warm-mid);
+    }
+    .section-header-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── CATEGORIES FILTER ── */
+    .categories {
+      padding: 1.5rem 4rem;
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      background: var(--cream);
+      border-bottom: 1px solid var(--warm-mid);
+    }
+    .cat-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.45rem 1rem;
+      border: 1.5px solid var(--warm-mid);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-btn:hover, .cat-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .cat-btn[data-cat="tech"].active { background: #1a5276; border-color: #1a5276; }
+    .cat-btn[data-cat="lifestyle"].active { background: #7d6608; border-color: #7d6608; }
+    .cat-btn[data-cat="science"].active { background: #1d6a40; border-color: #1d6a40; }
+    .cat-btn[data-cat="culture"].active { background: #6c3483; border-color: #6c3483; }
+    .cat-btn[data-cat="travel"].active { background: #c0392b; border-color: #c0392b; }
+
+    /* ── POSTS GRID ── */
+    .posts-grid {
+      padding: 2.5rem 4rem 4rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .post-card {
+      background: var(--paper);
+      border: 1px solid var(--warm-mid);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: fadeUp 0.6s ease both;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .post-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(26,18,9,0.15);
+      z-index: 1;
+      position: relative;
+    }
+
+    .post-card-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      filter: sepia(10%);
+      transition: filter 0.3s, transform 0.4s;
+      display: block;
+    }
+    .post-card:hover .post-card-img { filter: sepia(0%); transform: scale(1.04); }
+
+    .post-card-img-wrap { overflow: hidden; }
+
+    .post-card-body { padding: 1.5rem; }
+
+    .post-card-cat {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.63rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      margin-bottom: 0.8rem;
+      display: inline-block;
+    }
+    .cat-tech    { background: #d6eaf8; color: #1a5276; }
+    .cat-lifestyle { background: #fdebd0; color: #7d6608; }
+    .cat-science { background: #d5f5e3; color: #1d6a40; }
+    .cat-culture { background: #e8daef; color: #6c3483; }
+    .cat-travel  { background: #fadbd8; color: #c0392b; }
+
+    .post-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+
+    .post-card-excerpt {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--text-body);
+      font-weight: 300;
+      margin-bottom: 1.2rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .post-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--cream);
+      padding-top: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .post-card-author { display: flex; align-items: center; gap: 0.5rem; }
+    .author-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      filter: sepia(20%);
+    }
+
+    /* ── FEATURED ROW ── */
+    .featured-strip {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2px;
+      border-bottom: 2px solid var(--ink);
+      padding: 0 4rem;
+    }
+    .featured-main {
+      border-right: 2px solid var(--ink);
+      padding: 2.5rem 2.5rem 2.5rem 0;
+    }
+    .featured-side { padding: 2.5rem 1.5rem; border-right: 1px solid var(--warm-mid); }
+    .featured-side:last-child { border-right: none; }
+
+    .featured-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .featured-main-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .featured-side-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+    }
+
+    .featured-side a, .featured-main a { text-decoration: none; color: inherit; }
+    .featured-side a:hover .featured-side-title,
+    .featured-main a:hover .featured-main-title { color: var(--accent); }
+
+    /* ── NEWSLETTER ── */
+    .newsletter {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      border-bottom: 2px solid var(--accent);
+    }
+    .newsletter h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .newsletter p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--warm-mid);
+      font-weight: 300;
+    }
+    .nl-form { display: flex; gap: 0; }
+    .nl-input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-right: none;
+      color: var(--paper);
+      padding: 0.9rem 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .nl-input::placeholder { color: var(--warm-mid); }
+    .nl-input:focus { border-color: var(--accent); }
+    .nl-btn {
+      background: var(--accent);
+      color: #fff;
+      border: 1.5px solid var(--accent);
+      padding: 0.9rem 1.6rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .nl-btn:hover { background: #a93226; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--cream);
+      padding: 2rem 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px solid var(--ink);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 1.3rem;
+    }
+    .footer-logo span { color: var(--accent); }
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ── HIDDEN cards (filter) ── */
+    .post-card[style*="display: none"] { display: none !important; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-image { height: 280px; border-right: none; border-top: 2px solid var(--ink); }
+      .posts-grid { grid-template-columns: 1fr 1fr; padding: 2rem; }
+      .featured-strip { grid-template-columns: 1fr; padding: 2rem; }
+      .featured-main { border-right: none; padding: 0 0 2rem; border-bottom: 1px solid var(--warm-mid); }
+      .featured-side { border-right: none; padding: 1.5rem 0; }
+      .newsletter { grid-template-columns: 1fr; padding: 2.5rem 2rem; }
+      nav { padding: 0 1.5rem; }
+      .section-header, .categories { padding-left: 2rem; padding-right: 2rem; }
+      footer { flex-direction: column; gap: 1.2rem; text-align: center; padding: 2rem; }
+    }
+    @media (max-width: 600px) {
+      .posts-grid { grid-template-columns: 1fr; padding: 1.5rem; }
+      .hero-content { padding: 3rem 1.5rem 2rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">The<span>Lumen</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="#latest">Articles</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="write.html">Write</a></li>
+    </ul>
+    <a href="write.html" class="nav-cta">Submit a Post</a>
+  </nav>
+
+  <!-- HERO (featured post) -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">✦ Editor's Pick — Technology</p>
+      <h1 class="hero-title">The Age of <em>Ambient Intelligence</em> Is Already Here</h1>
+      <p class="hero-desc">
+        AI isn't coming—it's already woven into the fabric of everyday life. From predictive keyboards to smart thermostats, this is what living inside the algorithm really feels like.
+      </p>
+      <div class="hero-meta">
+        <span>Priya Nair</span>
+        <div class="hero-meta-dot"></div>
+        <span>March 22, 2025</span>
+        <div class="hero-meta-dot"></div>
+        <span>8 min read</span>
+      </div>
+      <a href="post.html?id=1" class="hero-read-btn">
+        Read Article
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 8h12M9 3l5 5-5 5"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=900&q=80" alt="Ambient AI" />
+      <span class="hero-image-caption">Photo: Unsplash / AI Visualised</span>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-label">Trending</div>
+    <div class="ticker-track" id="ticker">
+      <span>The minimalist travel movement reshaping airports</span>
+      <span>Why Gen Z is rediscovering print media</span>
+      <span>The neuroscience of boredom — and why it's good for you</span>
+      <span>Solarpunk: designing cities for a better world</span>
+      <span>Inside the world's most sustainable restaurant</span>
+      <span>The minimalist travel movement reshaping airports</span>
+      <span>Why Gen Z is rediscovering print media</span>
+      <span>The neuroscience of boredom — and why it's good for you</span>
+      <span>Solarpunk: designing cities for a better world</span>
+      <span>Inside the world's most sustainable restaurant</span>
+    </div>
+  </div>
+
+  <!-- FEATURED STRIP -->
+  <div class="featured-strip">
+    <div class="featured-main">
+      <p class="featured-label">✦ Featured this week</p>
+      <a href="post.html?id=2">
+        <h2 class="featured-main-title">Slow Living in a Fast World: How to Reclaim Your Time</h2>
+        <p style="font-size:0.9rem;line-height:1.7;color:var(--text-body);font-weight:300;margin-top:0.8rem;">The counter-culture of slowness is gaining traction. Coffee brewed on a stove. Walks without podcasts. A return to presence over productivity.</p>
+        <div style="margin-top:1.2rem;font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--text-muted);">Elena Vasquez · Lifestyle · 6 min read</div>
+      </a>
+    </div>
+    <div class="featured-side">
+      <p class="featured-label">Culture</p>
+      <a href="post.html?id=5">
+        <h3 class="featured-side-title">The New Wave of Indigenous Cinema</h3>
+        <p style="font-size:0.82rem;line-height:1.6;color:var(--text-body);font-weight:300;margin:0.5rem 0 0.8rem;">Filmmakers reclaiming storytelling on their own terms.</p>
+        <div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);">Marcus Okafor · 5 min</div>
+      </a>
+    </div>
+    <div class="featured-side">
+      <p class="featured-label">Science</p>
+      <a href="post.html?id=4">
+        <h3 class="featured-side-title">Fungi Networks and the Intelligence of Forests</h3>
+        <p style="font-size:0.82rem;line-height:1.6;color:var(--text-body);font-weight:300;margin:0.5rem 0 0.8rem;">Underground mycelium webs communicate in ways that challenge our understanding of consciousness.</p>
+        <div style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);">Dr. Lena Park · 7 min</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- LATEST POSTS -->
+  <div class="section-header" id="latest">
+    <h2>Latest Articles</h2>
+    <div class="section-header-line"></div>
+    <span class="section-header-count">6 Posts</span>
+  </div>
+
+  <div class="categories">
+    <button class="cat-btn active" data-cat="all">All Topics</button>
+    <button class="cat-btn" data-cat="tech">Technology</button>
+    <button class="cat-btn" data-cat="lifestyle">Lifestyle</button>
+    <button class="cat-btn" data-cat="science">Science</button>
+    <button class="cat-btn" data-cat="culture">Culture</button>
+    <button class="cat-btn" data-cat="travel">Travel</button>
+  </div>
+
+  <div class="posts-grid" id="postsGrid">
+
+    <a href="post.html?id=1" class="post-card" data-cat="tech" style="animation-delay:0.05s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=600&q=75" alt="AI" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-tech">Technology</span>
+        <h3 class="post-card-title">The Age of Ambient Intelligence Is Already Here</h3>
+        <p class="post-card-excerpt">AI isn't coming—it's already woven into the fabric of everyday life. From predictive keyboards to smart thermostats, this is what living inside the algorithm really feels like.</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=47" alt="Priya Nair" />
+            Priya Nair
+          </div>
+          <span>8 min · Mar 22</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="post.html?id=2" class="post-card" data-cat="lifestyle" style="animation-delay:0.1s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=75" alt="Slow Living" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-lifestyle">Lifestyle</span>
+        <h3 class="post-card-title">Slow Living in a Fast World: How to Reclaim Your Time</h3>
+        <p class="post-card-excerpt">The counter-culture of slowness is gaining traction. Coffee brewed on a stove. Walks without podcasts. A return to presence over productivity.</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=12" alt="Elena Vasquez" />
+            Elena Vasquez
+          </div>
+          <span>6 min · Mar 19</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="post.html?id=3" class="post-card" data-cat="travel" style="animation-delay:0.15s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&q=75" alt="Travel" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-travel">Travel</span>
+        <h3 class="post-card-title">Off-Grid in Patagonia: A Month Without Wi-Fi</h3>
+        <p class="post-card-excerpt">What happens when you leave your devices behind and walk into raw wilderness for thirty days? One writer reports back from the edge of the world.</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=33" alt="James Osei" />
+            James Osei
+          </div>
+          <span>11 min · Mar 15</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="post.html?id=4" class="post-card" data-cat="science" style="animation-delay:0.2s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=75" alt="Fungi Forest" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-science">Science</span>
+        <h3 class="post-card-title">Fungi Networks and the Intelligence of Forests</h3>
+        <p class="post-card-excerpt">Underground mycelium webs communicate in ways that challenge our understanding of consciousness. Are forests, in some sense, thinking?</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=56" alt="Dr. Lena Park" />
+            Dr. Lena Park
+          </div>
+          <span>7 min · Mar 10</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="post.html?id=5" class="post-card" data-cat="culture" style="animation-delay:0.25s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=75" alt="Cinema" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-culture">Culture</span>
+        <h3 class="post-card-title">The New Wave of Indigenous Cinema</h3>
+        <p class="post-card-excerpt">From Australia to the Amazon, Indigenous filmmakers are reclaiming the camera and reshaping global storytelling with radical authenticity.</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=68" alt="Marcus Okafor" />
+            Marcus Okafor
+          </div>
+          <span>5 min · Mar 7</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="post.html?id=6" class="post-card" data-cat="tech" style="animation-delay:0.3s">
+      <div class="post-card-img-wrap">
+        <img class="post-card-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=75" alt="Hardware" />
+      </div>
+      <div class="post-card-body">
+        <span class="post-card-cat cat-tech">Technology</span>
+        <h3 class="post-card-title">Why Open Source Hardware Is the Next Big Revolution</h3>
+        <p class="post-card-excerpt">Software went open source and changed the world. Now a growing movement wants to do the same for physical objects — from circuit boards to cars.</p>
+        <div class="post-card-footer">
+          <div class="post-card-author">
+            <img class="author-avatar" src="https://i.pravatar.cc/40?img=91" alt="Soo-Yeon Kim" />
+            Soo-Yeon Kim
+          </div>
+          <span>9 min · Mar 3</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- NEWSLETTER -->
+  <div class="newsletter">
+    <div>
+      <h3>Stories worth reading, delivered weekly.</h3>
+      <p>No noise. No algorithms. Just the best writing across tech, culture, science, and life — curated by humans, for humans.</p>
+    </div>
+    <div>
+      <p style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;">✦ Join 12,000+ readers</p>
+      <div class="nl-form">
+        <input class="nl-input" type="email" placeholder="your@email.com" />
+        <button class="nl-btn" onclick="handleSubscribe()">Subscribe</button>
+      </div>
+      <p style="font-size:0.72rem;margin-top:0.8rem;color:var(--warm-mid);font-weight:300;">No spam, ever. Unsubscribe anytime.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">The<span>Lumen</span></div>
+    <p>© 2025 The Lumen · A place for thoughtful writing</p>
+    <div class="footer-links">
+      <a href="about.html">About</a>
+      <a href="write.html">Write</a>
+      <a href="#">Twitter</a>
+      <a href="#">RSS</a>
+    </div>
+  </footer>
+
+  <script>
+    // Category filter
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.cat;
+        document.querySelectorAll('.post-card').forEach(card => {
+          if (cat === 'all' || card.dataset.cat === cat) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    function handleSubscribe() {
+      const input = document.querySelector('.nl-input');
+      if (!input.value.includes('@')) {
+        input.style.borderColor = 'var(--accent)';
+        input.placeholder = 'Enter a valid email';
+        return;
+      }
+      input.value = '';
+      input.placeholder = '✓ You\'re on the list!';
+      document.querySelector('.nl-btn').textContent = 'Done!';
+      setTimeout(() => {
+        input.placeholder = 'your@email.com';
+        document.querySelector('.nl-btn').textContent = 'Subscribe';
+      }, 4000);
+    }
+  </script>
+</body>
+</html>

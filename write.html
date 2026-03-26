@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write — The Lumen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #1a1209; --paper: #f5f0e8; --cream: #ede7d6;
+      --warm-mid: #c8b89a; --accent: #c0392b;
+      --text-body: #3a3020; --text-muted: #7a6a52;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.35;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem; height: 64px; border-bottom: 3px solid var(--accent);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--paper); text-decoration: none; }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-mid); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--paper); }
+    .nav-links a.active { color: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PAGE LAYOUT */
+    .page-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      min-height: calc(100vh - 64px);
+      animation: fadeUp 0.8s ease both;
+    }
+
+    /* FORM SIDE */
+    .form-side {
+      padding: 5rem;
+      border-right: 2px solid var(--ink);
+    }
+
+    .page-eyebrow {
+      font-family: 'DM Mono', monospace; font-size: 0.7rem;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.2rem;
+    }
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem; font-weight: 900; line-height: 1.1;
+      letter-spacing: -0.02em; margin-bottom: 0.8rem;
+    }
+    .page-subtitle {
+      font-size: 1rem; font-weight: 300; line-height: 1.7;
+      color: var(--text-body); margin-bottom: 3rem; max-width: 520px;
+    }
+
+    .form-group { margin-bottom: 1.8rem; }
+    .form-label {
+      display: block;
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 0.6rem;
+    }
+    .form-label span { color: var(--accent); }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--cream);
+      border: 1.5px solid var(--warm-mid);
+      color: var(--ink);
+      padding: 0.85rem 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      border-radius: 0;
+      -webkit-appearance: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--ink);
+      background: #fff;
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+
+    .form-textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+
+    .char-count {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      color: var(--text-muted); text-align: right; margin-top: 0.4rem;
+      letter-spacing: 0.06em;
+    }
+
+    .category-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem;
+    }
+    .cat-option { position: relative; }
+    .cat-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .cat-option label {
+      display: block;
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.65rem; text-align: center;
+      border: 1.5px solid var(--warm-mid);
+      cursor: pointer; color: var(--text-muted);
+      transition: all 0.18s;
+    }
+    .cat-option input:checked + label {
+      background: var(--ink); border-color: var(--ink); color: var(--paper);
+    }
+    .cat-option label:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* Preview box */
+    .preview-box {
+      background: var(--cream); border: 1.5px solid var(--warm-mid);
+      padding: 1.2rem 1.2rem 0.8rem; margin-top: 0.5rem;
+    }
+    .preview-box-label {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem;
+    }
+    #titlePreview {
+      font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700;
+      line-height: 1.3; color: var(--ink); min-height: 1.8rem;
+    }
+
+    .submit-row { display: flex; gap: 1rem; margin-top: 2.5rem; }
+    .btn-submit {
+      flex: 1;
+      background: var(--ink); color: var(--paper);
+      border: none; padding: 1rem 2rem;
+      font-family: 'DM Mono', monospace; font-size: 0.78rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--accent); }
+    .btn-preview {
+      background: transparent; color: var(--ink);
+      border: 1.5px solid var(--warm-mid); padding: 1rem 1.5rem;
+      font-family: 'DM Mono', monospace; font-size: 0.78rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-preview:hover { border-color: var(--ink); }
+
+    /* SUCCESS STATE */
+    .success-state {
+      display: none;
+      text-align: center; padding: 3rem;
+    }
+    .success-icon {
+      width: 64px; height: 64px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 1.8rem;
+    }
+    .success-state h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem; }
+    .success-state p { font-size: 0.95rem; line-height: 1.7; color: var(--text-body); font-weight: 300; max-width: 400px; margin: 0 auto 2rem; }
+    .success-state a { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.85rem 2rem; }
+
+    /* INFO SIDE */
+    .info-side { background: var(--ink); color: var(--paper); padding: 5rem 3rem; }
+    .info-side h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--paper); margin-bottom: 2rem; }
+    .guideline { padding: 1.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .guideline:last-of-type { border-bottom: none; }
+    .guideline-num { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; }
+    .guideline h4 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--paper); margin-bottom: 0.5rem; }
+    .guideline p { font-size: 0.85rem; line-height: 1.65; color: var(--warm-mid); font-weight: 300; }
+
+    .info-divider { height: 2px; background: var(--accent); margin: 2.5rem 0; }
+
+    .topics-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+    .topic-tag { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.35rem 0.7rem; border: 1px solid rgba(255,255,255,0.15); color: var(--warm-mid); }
+
+    footer { background: var(--cream); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; border-top: 2px solid var(--ink); }
+    .footer-logo { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.3rem; }
+    .footer-logo span { color: var(--accent); }
+    footer p { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.08em; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; }
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 1000px) {
+      .page-wrapper { grid-template-columns: 1fr; }
+      .form-side { padding: 3rem 2rem; border-right: none; }
+      .info-side { padding: 3rem 2rem; }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .category-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      footer { flex-direction: column; gap: 1rem; padding: 2rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-logo">The<span>Lumen</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#latest">Articles</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="write.html" class="active">Write</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- FORM SIDE -->
+    <div class="form-side">
+      <p class="page-eyebrow">✦ Contribute</p>
+      <h1 class="page-title">Write for The Lumen</h1>
+      <p class="page-subtitle">We publish work that takes ideas seriously. If you have something worth saying, we want to read it.</p>
+
+      <div id="formArea">
+        <!-- Title -->
+        <div class="form-group">
+          <label class="form-label" for="postTitle">Article Title <span>*</span></label>
+          <input class="form-input" type="text" id="postTitle" placeholder="A headline that earns attention…" maxlength="120" oninput="updatePreview()" />
+          <div class="char-count"><span id="titleCount">0</span>/120</div>
+          <div class="preview-box" id="previewBox" style="display:none">
+            <div class="preview-box-label">Preview</div>
+            <div id="titlePreview"></div>
+          </div>
+        </div>
+
+        <!-- Row: Author + Email -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="authorName">Your Name <span>*</span></label>
+            <input class="form-input" type="text" id="authorName" placeholder="Full name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="authorEmail">Email Address <span>*</span></label>
+            <input class="form-input" type="email" id="authorEmail" placeholder="you@domain.com" />
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="form-group">
+          <label class="form-label" for="authorBio">Author Bio <span>*</span></label>
+          <input class="form-input" type="text" id="authorBio" placeholder="One sentence: who you are and what you cover" maxlength="200" />
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label">Category <span>*</span></label>
+          <div class="category-grid">
+            <div class="cat-option"><input type="radio" name="cat" id="cat-tech" value="tech"><label for="cat-tech">Technology</label></div>
+            <div class="cat-option"><input type="radio" name="cat" id="cat-life" value="lifestyle"><label for="cat-life">Lifestyle</label></div>
+            <div class="cat-option"><input type="radio" name="cat" id="cat-sci" value="science"><label for="cat-sci">Science</label></div>
+            <div class="cat-option"><input type="radio" name="cat" id="cat-cult" value="culture"><label for="cat-cult">Culture</label></div>
+            <div class="cat-option"><input type="radio" name="cat" id="cat-trav" value="travel"><label for="cat-trav">Travel</label></div>
+            <div class="cat-option"><input type="radio" name="cat" id="cat-other" value="other"><label for="cat-other">Other</label></div>
+          </div>
+        </div>
+
+        <!-- Excerpt -->
+        <div class="form-group">
+          <label class="form-label" for="articleExcerpt">Opening Paragraph / Pitch <span>*</span></label>
+          <textarea class="form-textarea" id="articleExcerpt" placeholder="The first paragraph of your piece, or a short pitch explaining what it's about and why it matters. We read every submission." maxlength="1200" oninput="updateExcerptCount()"></textarea>
+          <div class="char-count"><span id="excerptCount">0</span>/1200</div>
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+          <label class="form-label" for="articleTags">Tags</label>
+          <input class="form-input" type="text" id="articleTags" placeholder="AI, Climate, Society (comma-separated)" />
+        </div>
+
+        <!-- Estimated read time -->
+        <div class="form-group">
+          <label class="form-label" for="readTime">Estimated Reading Time</label>
+          <select class="form-select form-input" id="readTime">
+            <option value="">Select…</option>
+            <option>3–4 minutes</option>
+            <option>5–7 minutes</option>
+            <option>8–12 minutes</option>
+            <option>12+ minutes</option>
+          </select>
+        </div>
+
+        <div class="submit-row">
+          <button class="btn-submit" onclick="submitPost()">Submit Article →</button>
+          <button class="btn-preview" onclick="previewPost()">Save Draft</button>
+        </div>
+
+        <p style="font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--text-muted);margin-top:1.2rem;line-height:1.6;letter-spacing:0.04em;">
+          By submitting, you confirm the work is original and that you hold the rights. We aim to respond within 5–7 business days.
+        </p>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="successState">
+        <div class="success-icon">✦</div>
+        <h3>Submission received.</h3>
+        <p>Thank you for sending us your work. Our editors will read it carefully and get back to you within 5–7 business days.</p>
+        <a href="index.html">Back to The Lumen →</a>
+      </div>
+    </div>
+
+    <!-- INFO SIDE -->
+    <div class="info-side">
+      <h3>Contributor Guidelines</h3>
+
+      <div class="guideline">
+        <p class="guideline-num">01 — Voice</p>
+        <h4>Write like a human.</h4>
+        <p>We publish first-person, opinionated, specific writing. Not press-release prose. Not SEO content. We want to feel the presence of a thinking, feeling person in every sentence.</p>
+      </div>
+
+      <div class="guideline">
+        <p class="guideline-num">02 — Length</p>
+        <h4>Long enough to go deep.</h4>
+        <p>Most pieces we publish are between 800 and 2,500 words. We care less about hitting a number than about covering the idea fully and stopping when you're done.</p>
+      </div>
+
+      <div class="guideline">
+        <p class="guideline-num">03 — Originality</p>
+        <h4>First-hand or forget it.</h4>
+        <p>We strongly prefer pieces grounded in original reporting, personal experience, or genuine expertise. We don't republish work that has appeared elsewhere.</p>
+      </div>
+
+      <div class="guideline">
+        <p class="guideline-num">04 — Editing</p>
+        <h4>Expect collaboration.</h4>
+        <p>Accepted pieces will be edited. We work closely with writers and won't make changes without your approval. The goal is always to make the piece more itself, not more ours.</p>
+      </div>
+
+      <div class="info-divider"></div>
+
+      <p style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">Topics we're looking for</p>
+      <div class="topics-list">
+        <span class="topic-tag">AI & Society</span>
+        <span class="topic-tag">Climate</span>
+        <span class="topic-tag">Mental Health</span>
+        <span class="topic-tag">Cities</span>
+        <span class="topic-tag">Food Culture</span>
+        <span class="topic-tag">Work & Labour</span>
+        <span class="topic-tag">Science</span>
+        <span class="topic-tag">Long Travel</span>
+        <span class="topic-tag">Indigenous Stories</span>
+        <span class="topic-tag">Philosophy</span>
+        <span class="topic-tag">Design</span>
+        <span class="topic-tag">Craft</span>
+      </div>
+
+      <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,0.08);">
+        <p style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--warm-mid);margin-bottom:0.6rem;">Questions?</p>
+        <p style="font-size:0.88rem;line-height:1.65;color:rgba(245,240,232,0.6);font-weight:300;">Email us directly at <span style="color:var(--paper)">editors@thelumen.co</span> — we read everything.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div class="footer-logo">The<span>Lumen</span></div>
+    <p>© 2025 The Lumen · A place for thoughtful writing</p>
+    <div class="footer-links">
+      <a href="about.html">About</a>
+      <a href="write.html">Write</a>
+      <a href="#">Twitter</a>
+    </div>
+  </footer>
+
+  <script>
+    function updatePreview() {
+      const val = document.getElementById('postTitle').value;
+      document.getElementById('titleCount').textContent = val.length;
+      const box = document.getElementById('previewBox');
+      box.style.display = val.length > 0 ? 'block' : 'none';
+      document.getElementById('titlePreview').textContent = val || '';
+    }
+
+    function updateExcerptCount() {
+      const val = document.getElementById('articleExcerpt').value;
+      document.getElementById('excerptCount').textContent = val.length;
+    }
+
+    function submitPost() {
+      const title = document.getElementById('postTitle').value.trim();
+      const author = document.getElementById('authorName').value.trim();
+      const email = document.getElementById('authorEmail').value.trim();
+      const excerpt = document.getElementById('articleExcerpt').value.trim();
+      const cat = document.querySelector('input[name="cat"]:checked');
+
+      const errors = [];
+      if (!title) errors.push('Article title is required.');
+      if (!author) errors.push('Your name is required.');
+      if (!email || !email.includes('@')) errors.push('A valid email is required.');
+      if (!excerpt) errors.push('An opening paragraph or pitch is required.');
+      if (!cat) errors.push('Please select a category.');
+
+      if (errors.length) {
+        alert(errors.join('\n'));
+        return;
+      }
+
+      // Store submission
+      const submission = { title, author, email, excerpt, category: cat.value, submittedAt: new Date().toISOString() };
+      const existing = JSON.parse(localStorage.getItem('lumen_submissions') || '[]');
+      existing.push(submission);
+      localStorage.setItem('lumen_submissions', JSON.stringify(existing));
+
+      // Show success
+      document.getElementById('formArea').style.display = 'none';
+      document.getElementById('successState').style.display = 'block';
+    }
+
+    function previewPost() {
+      const btn = document.querySelector('.btn-preview');
+      btn.textContent = '✓ Draft Saved';
+      setTimeout(() => btn.textContent = 'Save Draft', 2500);
+    }
+  </script>
+</body>
+</html>
